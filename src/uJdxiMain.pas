@@ -79,10 +79,11 @@ begin
     FSnapPrefix := ParamStr(2);
     if ParamCount >= 3 then
       FSession.LoadSyx(ParamStr(3));
+    FFrame.AutoShowChecks := False;
     FFrame.ShowSnap(0);
   end
-  else if (FSession.Settings.InPort <> '') and (FSession.Settings.OutPort <> '') then
-    FSession.Connect;
+  else
+    FSession.Start(NowMs);
 
   FTimer := TTimer.Create(Self);
   if FSnapPrefix <> '' then

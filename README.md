@@ -13,7 +13,15 @@ het kleurenschema van de VSR-880. De gedeelde code staat in `..\RolandShared`.
 | EFFECTS | Effect 1, effect 2, delay en reverb: type, level, sends, uitgang en de eerste effectparameters |
 | PROGRAM | Naam, vocal effect, level en tempo, arpeggio, vocal effect mix, auto pitch, vocoder; READ FROM JD-XI, SEND TO JD-XI, OPEN .SYX, SAVE .SYX |
 | MIXER | De vier delen (digital 1, digital 2, analog, drums): switch, mute, kanaal, uitgang, mono/poly, legato, level, pan, sends, octave, coarse, en per zone arpeggio en octave |
-| MIDI | Poorten, device-ID, controle van de verbinding (Identity Request en een Data Request), systeeminstellingen (System Common en System Controller) en het logboek |
+| MIDI | De gekozen poort, device-ID, MIDI CHECK (opent het MIDI-paneel), NEXT PORT, READ ALL, systeeminstellingen (System Common en System Controller) en het logboek |
+
+**MIDI-paneel (MIDI SETUP).** Werkt zoals het MIDI-tabblad van de VSR-recorder (`uRolandWatch` en
+`TRolandMidiView` uit RolandShared): het zweeft midden boven de pagina's en opent bij het opstarten
+vanzelf als de JD-Xi nog niet te bedienen is. Regels: MIDI port, MIDI OUT (TX), MIDI IN (RX), JD-Xi
+answers (Identity) en JD-Xi answers SysEx (Data Request met het device-ID). Een klik op de poortregel
+probeert de volgende poort die een ingang en een uitgang met dezelfde naam heeft; een klik op een andere
+regel start een verse test. Zolang het paneel open is vraagt de editor elke 1,5-3 s of de JD-Xi er nog is.
+Zonder bewaarde poort kiest de editor bij het opstarten de eerste poort met `JD-Xi` in de naam.
 
 Alles gaat over wat de JD-Xi nu laat klinken (de "Temporary" adressen). Bij het verbinden vraagt de
 editor alle 66 blokken op (systeem, programma, de vier tonen, het drumstel); dat duurt ongeveer twee
@@ -24,8 +32,8 @@ een `.syx` van een ander programma met JD-Xi-DT1's is te openen.
 
 De instellingen (poorten, device-ID) staan in `JDXi.ini` naast het programma.
 
-`JDXi -snap <voorvoegsel> [data.syx]` schrijft elke pagina en de andere weergaven van DIGITAL en DRUMS
-als PNG (alleen Lazarus), om het uiterlijk te controleren.
+`JDXi -snap <voorvoegsel> [data.syx]` schrijft elke pagina, de andere weergaven van DIGITAL en DRUMS en
+het MIDI-paneel als PNG (alleen Lazarus), om het uiterlijk te controleren.
 
 ## Bouwen
 - Lazarus: `lazbuild JDXi.lpi`, uitvoer `bin\JDXi.exe` (Linux: `bin/JDXi`). Nodig: `..\RolandShared`
@@ -61,11 +69,13 @@ wachttijd, `.syx` bewaren en openen, alles terugsturen) met een nagebootste verb
 | `uJdxiPageTone` | DIGITAL 1, DIGITAL 2, ANALOG |
 | `uJdxiPageDrum` | DRUMS |
 | `uJdxiPageProgram` | EFFECTS, PROGRAM, MIXER |
-| `uJdxiPageMidi` | MIDI |
-| `uJdxiFrame` | Kop, display, tabbladen en pagina's (los van het venster, in te bouwen in de VSR-880-software) |
+| `uJdxiPageMidi` | MIDI, en de regels van het MIDI-paneel (`JdxiMidiChecks`) |
+| `uJdxiFrame` | Kop, display, tabbladen, pagina's en het MIDI-paneel (los van het venster, in te bouwen in de VSR-880-software) |
 | `uJdxiMain` | Het venster |
 
 ## Bekende beperkingen
+- Het MIDI-paneel kiest een poort die als ingang en als uitgang dezelfde naam heeft (zoals de USB-poort
+  van de JD-Xi). Aparte in- en uitgangen met verschillende namen zijn niet meer te kiezen.
 - Nog niet getest met een echte JD-Xi.
 - De namen van de effecttypen zijn aangenomen (volgorde uit de handleiding), en de effectparameters
   heten PARAM 1, 2, ...: de MIDI Implementation zegt niet wat ze per type betekenen. Op EFFECTS staan

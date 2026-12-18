@@ -16,13 +16,14 @@ uses
 {$ELSE}
   System.SysUtils, System.Classes,
 {$ENDIF}
-  uRolandChannel, uRolandConnection, uMidiMessages, uSysExFile, uJdxiSysEx, uJdxiSound,
+  uRolandChannel, uRolandConnection, uRolandWatch, uMidiMessages, uSysExFile, uJdxiSysEx, uJdxiSound,
   uJdxiSettings;
 
 type
   TJdxiSession = class
   private
     FChannel: TRolandChannel;
+    FWatch: TRolandWatch;
     FQueue: TRolandSendQueue;
     FSound: TJdxiSound;
     FStatus: string;
@@ -35,7 +36,9 @@ type
     FReadLeft: Integer;
     FLastAnswer: Int64;
     FAnswered: Boolean;
+    FDataAnswered: Boolean;
     FIdentity: Boolean;
+    function WatchOpen(Sender: TObject; const AInName, AOutName: string): Boolean;
     procedure ChannelMidi(Sender: TObject; AOutgoing: Boolean; const ABytes: TBytes);
     procedure SoundChange(Sender: TObject; AAddress: Integer; const AData: TBytes);
     procedure SetStatus(const AValue: string);
@@ -53,6 +56,9 @@ type
       poorten niet open gaan; Status zegt waarom. }
     function Connect: Boolean;
     procedure Disconnect;
+    { Verbindt bij het opstarten: de poorten uit Settings, of anders de eerste poort met 'JD-Xi' in de
+      naam. Daarna kiest Watch (het MIDI-paneel) de poort; die komt dan ook in Settings. }
+    procedure Start(ANowMs: Int64);
     function Connected: Boolean;
     { Verwerkt wat er binnenkomt, stuurt hooguit een wachtend bericht en bewaakt de wachttijd. }
     procedure Poll(ANowMs: Int64);
@@ -80,12 +86,16 @@ type
 
     property Sound: TJdxiSound read FSound;
     property Channel: TRolandChannel read FChannel;
+    { De bewaking van de verbinding voor het MIDI-paneel (poort, TX, RX, antwoord). }
+    property Watch: TRolandWatch read FWatch;
     property Status: string read FStatus;
     property Log: TStringList read FLog;
     { True als de JD-Xi sinds het verbinden iets heeft teruggestuurd. }
     property Answered: Boolean read FAnswered;
     { True als de Identity Reply van een JD-Xi binnen is. }
     property Identified: Boolean read FIdentity;
+    { True als de JD-Xi sinds het verbinden een DT1 heeft gestuurd (dus het device-ID klopt). }
+    property DataAnswered: Boolean read FDataAnswered;
     property ReadLeft: Integer read FReadLeft;
     { Telt op als de status verandert; de UI vergelijkt en tekent dan opnieuw. }
     property Revision: Integer read FRevision;
@@ -106,6 +116,8 @@ begin
   // alle berichten gaan via Transmit (SendNow) en komen binnen via OnMidi
   FChannel := TRolandChannel.Create(JdxiProfile, JDXI_DEVICE_DEFAULT, cIntervalMs, 'JD-Xi');
   FChannel.OnMidi := ChannelMidi;
+  FWatch := TRolandWatch.Create(FChannel);
+  FWatch.OnOpen := WatchOpen;
   FQueue := TRolandSendQueue.Create(cIntervalMs);
   FSound := TJdxiSound.Create;
   FSound.OnUserChange := SoundChange;
@@ -116,6 +128,7 @@ end;
 destructor TJdxiSession.Destroy;
 begin
   FChannel.OnMidi := nil;
+  FWatch.Free;
   FChannel.Free;
   FLog.Free;
   FSound.Free;
@@ -144,10 +157,25 @@ begin
   Result := IsConnected;
 end;
 
+function TJdxiSession.WatchOpen(Sender: TObject; const AInName, AOutName: string): Boolean;
+begin
+  Settings.InPort := AInName;
+  Settings.OutPort := AOutName;
+  Result := Connect;
+end;
+
+procedure TJdxiSession.Start(ANowMs: Int64);
+begin
+  FWatch.SetPorts(Settings.InPort, Settings.OutPort);
+  if FWatch.PreferPort('JD-Xi') then
+    FWatch.Connect(ANowMs);
+end;
+
 function TJdxiSession.Connect: Boolean;
 begin
   Cancel;
   FAnswered := False;
+  FDataAnswered := False;
   FIdentity := False;
   Result := (Settings.InPort <> '') and (Settings.OutPort <> '') and
     FChannel.Open(Settings.InPort, Settings.OutPort);
@@ -168,6 +196,7 @@ begin
   Cancel;
   FChannel.Close;
   FAnswered := False;
+  FDataAnswered := False;
   FIdentity := False;
   SetStatus('Not connected');
 end;
@@ -247,14 +276,16 @@ var
 begin
   if JdxiIsIdentity(AMsg) then
   begin
+    // het MIDI-paneel vraagt regelmatig opnieuw: alleen de eerste keer melden
+    if not FIdentity and (FReadLeft = 0) then
+      SetStatus('JD-Xi found');
     FIdentity := True;
     MarkAnswered;
-    if FReadLeft = 0 then
-      SetStatus('JD-Xi found');
     Exit;
   end;
   if ParseJdxiWrite(AMsg, lAddress, lData) then
   begin
+    FDataAnswered := True;
     MarkAnswered;
     HandleWrite(lAddress, lData);
   end;
