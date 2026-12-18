@@ -77,3 +77,18 @@ __recovery/
 
 # Castalia statistics file (since XE7 Castalia is distributed with Delphi)
 *.stat
+
+# Lazarus / Free Pascal
+.build/
+.snap/
+bin/
+lib/
+backup/
+*.ppu
+*.compiled
+*.or
+*.lps
+*.log
+
+# Handleidingen van Roland: auteursrechtelijk beschermd, niet in de repository
+docs/*.pdf
