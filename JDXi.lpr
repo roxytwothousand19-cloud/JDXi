@@ -6,7 +6,12 @@ uses
 {$IFDEF UNIX}
   cthreads,
 {$ENDIF}
-  Interfaces, Forms, uJdxiMain;
+  Interfaces, Forms, uJdxiMain, uRolandWatch,
+  uKnobModel, uRolandMidiView, RtMidi, uDraw, uGfxLcl, uStyleControl, uStyleKnob, uStyleLcd,
+  uStyleList, uStylePad, uStylePage, uStylePlatform, uStyleStepper, uTheme, uToolButton,
+  uMidiMessages, uRolandChannel, uRolandConnection, uRolandMidiCheck, uRolandSysEx, uSysExFile,
+  uJdxiFrame, uJdxiPageDrum, uJdxiPageMidi, uJdxiPage, uJdxiPageProgram, uJdxiPageTone,
+  uJdxiParams, uJdxiSession, uJdxiSettings, uJdxiSound, uJdxiSysEx;
 
 {$R *.res}
 
