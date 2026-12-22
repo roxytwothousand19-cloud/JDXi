@@ -111,6 +111,10 @@
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
+        <Filename Value="..\RolandShared\uRolandPaths.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
         <Filename Value="..\RolandShared\uRolandMidiCheck.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>

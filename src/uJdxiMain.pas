@@ -18,7 +18,7 @@ uses
 {$ELSE}
   System.Classes, System.SysUtils, System.UITypes, FMX.Types, FMX.Forms, FMX.Graphics,
 {$ENDIF}
-  uTheme, uStylePlatform, uJdxiSettings, uJdxiSession, uJdxiFrame;
+  uTheme, uStylePlatform, uJdxiSettings, uJdxiSession, uJdxiFrame, uRolandPaths;
 
 type
   { Het hoofdvenster van de editor. }
@@ -66,7 +66,7 @@ begin
   Position := TFormPosition.ScreenCenter;
 {$ENDIF}
 
-  FSettingsFile := ChangeFileExt(ParamStr(0), '.ini');
+  FSettingsFile := RolandIniName;
   FSession := TJdxiSession.Create;
   FSession.Settings := LoadJdxiSettings(FSettingsFile);
   FFrame := TJdxiFrame.Create(Self);

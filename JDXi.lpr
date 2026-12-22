@@ -9,7 +9,7 @@ uses
   Interfaces, Forms, uJdxiMain, uRolandWatch,
   uKnobModel, uRolandMidiView, RtMidi, uDraw, uGfxLcl, uStyleControl, uStyleKnob, uStyleLcd,
   uStyleList, uStylePad, uStylePage, uStylePlatform, uStyleStepper, uTheme, uToolButton,
-  uMidiMessages, uRolandChannel, uRolandConnection, uRolandMidiCheck, uRolandSysEx, uSysExFile,
+  uMidiMessages, uRolandChannel, uRolandConnection, uRolandPaths, uRolandMidiCheck, uRolandSysEx, uSysExFile,
   uJdxiFrame, uJdxiPageDrum, uJdxiPageMidi, uJdxiPage, uJdxiPageProgram, uJdxiPageTone,
   uJdxiParams, uJdxiSession, uJdxiSettings, uJdxiSound, uJdxiSysEx;
 
